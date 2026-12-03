@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Перехват входящего звонка до гудка.
  * Контакт -> обычный звонок. Метка спама -> беззвучно. Всё остальное -> обычный звонок.
  */
-class CallGuardService : CallScreeningService() {
+class ArgusService : CallScreeningService() {
 
     private val responded = AtomicBoolean(false)
     private val main = Handler(Looper.getMainLooper())
@@ -80,7 +80,7 @@ class CallGuardService : CallScreeningService() {
         try {
             respondToCall(details, builder.build())
         } catch (t: Throwable) {
-            Log.w("CallGuard", "respondToCall failed", t)
+            Log.w("Argus", "respondToCall failed", t)
         }
     }
 }
