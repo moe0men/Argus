@@ -467,7 +467,12 @@ private fun ProtectionHero(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Switch(checked = state.enabled, onCheckedChange = onToggle)
+                // Without the role the switch cannot take effect, so it stays disabled.
+                Switch(
+                    checked = state.enabled,
+                    onCheckedChange = onToggle,
+                    enabled = state.roleGranted
+                )
             }
 
             AnimatedVisibility(
@@ -519,13 +524,16 @@ private fun GuardEye(open: Boolean, ink: Color, modifier: Modifier = Modifier) {
         val cx = width / 2f
         val cy = height / 2f
         val halfWidth = width * 0.44f
-        val peak = height * 0.28f * (1f - lid)
+        val open = 1f - lid
+        val peak = height * 0.28f * open
+        // Closed lid droops instead of collapsing into a flat dash.
+        val bow = height * 0.10f * (1f - open)
         val strokeWidth = width * 0.055f
 
         val lidPath = Path().apply {
             moveTo(cx - halfWidth, cy)
-            quadraticTo(cx, cy - 2f * peak, cx + halfWidth, cy)
-            quadraticTo(cx, cy + 2f * peak, cx - halfWidth, cy)
+            quadraticTo(cx, cy - 2f * peak + 2f * bow, cx + halfWidth, cy)
+            quadraticTo(cx, cy + 2f * peak + 2f * bow, cx - halfWidth, cy)
         }
         drawPath(
             path = lidPath,
@@ -533,15 +541,15 @@ private fun GuardEye(open: Boolean, ink: Color, modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
 
-        val iris = height * 0.19f * (1f - lid)
+        val iris = height * 0.19f * open
         if (iris > 0.5f) {
             drawCircle(
                 color = ink,
                 radius = iris,
-                center = Offset(cx, cy),
+                center = Offset(cx, cy + bow * 0.5f),
                 style = Stroke(width = strokeWidth * 0.85f)
             )
-            drawCircle(color = ink, radius = iris * 0.38f, center = Offset(cx, cy))
+            drawCircle(color = ink, radius = iris * 0.38f, center = Offset(cx, cy + bow * 0.5f))
         }
     }
 }
