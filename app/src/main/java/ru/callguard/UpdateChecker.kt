@@ -15,22 +15,10 @@ import java.security.MessageDigest
 /*
  * Проверка и установка обновлений Argus.
  *
- * Почему устроено именно так. Репозиторий с исходниками (moe0men/callguard) приватный,
- * поэтому анонимный запрос к
- * https://api.github.com/repos/moe0men/callguard/releases/latest возвращает 404.
- * Встраивать в APK токен нельзя: токен можно извлечь из приложения и получить доступ
- * к приватному репозиторию, поэтому обновления раздаются через публичное зеркало.
- *
- * Схема:
- *  1. CI собирает APK и при выпуске тега v* публикует его в приватном репозитории и
- *     дополнительно в публичном зеркале moe0men/argus-releases: APK в Releases и
- *     манифест latest.json в ветке main.
- *  2. Приложение читает манифест с raw.githubusercontent.com. Публичный репозиторий
- *     отдаётся без авторизации и без лимитов GitHub API, а URL стабилен и не меняется
- *     от релиза к релизу.
- *  3. Если манифест недоступен или битый, используется резервный вариант:
- *     api.github.com/repos/moe0men/argus-releases/releases/latest (репозиторий публичный,
- *     токен не нужен), из ответа берётся ссылка на .apk.
+ *  1. Приложение читает манифест latest.json с raw.githubusercontent.com без авторизации.
+ *  2. Если манифест недоступен или битый, используется резервный вариант:
+ *     api.github.com/repos/moe0men/argus-releases/releases/latest, из ответа берётся
+ *     ссылка на .apk.
  *
  * Манифест — это внешние данные, а не команды. Ссылка проверяется по схеме, а после
  * скачивания сверяется SHA-256 из манифеста (если он там есть). Установка всё равно
@@ -66,14 +54,14 @@ data class UpdateInfo(
         this(version, url, versionCode)
 }
 
-/** Проверка и установка обновлений из GitHub Releases через публичное зеркало. */
+/** Проверка и установка обновлений Argus. */
 object UpdateChecker {
 
-    /** Стабильный публичный манифест последней версии (raw.githubusercontent.com, без авторизации). */
+    /** Манифест последней версии (raw.githubusercontent.com, без авторизации). */
     const val MANIFEST_URL =
         "https://raw.githubusercontent.com/moe0men/argus-releases/main/latest.json"
 
-    /** Резервный источник: последний релиз публичного зеркала (без токена). */
+    /** Резервный источник: последний релиз через GitHub API (без токена). */
     const val RELEASES_API =
         "https://api.github.com/repos/moe0men/argus-releases/releases/latest"
 
@@ -272,13 +260,13 @@ object UpdateChecker {
         )
     }
 
-    /** Чтение манифеста из публичного зеркала. */
+    /** Чтение манифеста. */
     private fun fetchManifest(): UpdateInfo? {
         val body = readBody(MANIFEST_URL, "application/json") ?: return null
         return parseManifest(body)
     }
 
-    /** Резервный путь: последний релиз публичного зеркала через GitHub API. */
+    /** Резервный путь: последний релиз через GitHub API. */
     private fun fetchReleaseApi(): UpdateInfo? {
         val body = readBody(RELEASES_API, "application/vnd.github+json") ?: return null
         return try {
