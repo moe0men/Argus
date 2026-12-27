@@ -7,8 +7,8 @@
 1. Поднимите версию в `app/build.gradle.kts` (`defaultConfig`):
 
    ```kotlin
-   versionCode = 4          // обязательно увеличить на 1
-   versionName = "1.2.1"    // человекочитаемая версия, без префикса v
+   versionCode = 5          // обязательно увеличить на 1
+   versionName = "1.2.2"    // человекочитаемая версия, без префикса v
    ```
 
    `versionCode` — то, что сравнивает Android при установке. Он должен строго увеличиваться от релиза к релизу, даже если `versionName` не меняется. CI берёт оба значения именно из этого файла.
@@ -17,7 +17,7 @@
 
    ```bash
    git add app/build.gradle.kts
-   git commit -m "release: 1.2.1"
+   git commit -m "release: 1.2.2"
    git push origin main
    ```
 
@@ -26,11 +26,11 @@
 3. Поставьте тег и отправьте его (тег должен начинаться с `v`):
 
    ```bash
-   git tag v1.2.1
-   git push origin v1.2.1
+   git tag v1.2.2
+   git push origin v1.2.2
    ```
 
-   Именно пуш тега `v*` запускает публикацию релиза. Имя тега и `versionName` должны совпадать (`v1.2.1` ↔ `1.2.1`).
+   Именно пуш тега `v*` запускает публикацию релиза. Имя тега и `versionName` должны совпадать (`v1.2.2` ↔ `1.2.2`).
 
 4. Дождитесь зелёного workflow `build` и проверьте релиз: <https://github.com/moe0men/Argus/releases>.
 
